@@ -7,9 +7,10 @@ import Hero from "./components/Hero";
 import ProductCard from "./components/ProductCard";
 import CartDrawer from "./components/CartDrawer";
 import Footer from "./components/Footer";
-import Emu from "./components/Emu";
+import EmuFlock from "./components/EmuFlock";
 import DonateModal from "./components/DonateModal";
 import DonateButton from "./components/DonateButton";
+import Contact from "./components/Contact";
 
 const CATEGORIES = ["All", ...new Set(products.map((p) => p.category))];
 const SORTS = {
@@ -143,11 +144,13 @@ export default function App() {
               ))}
             </ul>
             <DonateButton />
+            <EmuFlock />
           </div>
         </section>
+        <Contact />
       </main>
       <Footer />
-      <Emu />
+
       <DonateModal open={donateOpen} onClose={closeDonate} onDonate={handleDonate} />
       <CartDrawer
         open={open}

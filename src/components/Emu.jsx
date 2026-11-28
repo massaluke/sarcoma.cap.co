@@ -24,11 +24,30 @@ const CFG = {
   peckFlipMs: 90, // halfBend <-> peck swap speed while pecking
   firstDelayMs: [1000, 3000], // wait before the first visit
   gapMs: [5000, 10000], // wait between visits
+  collideDist: 80, // px: emus closer than this sync up
+  spread: { x: 60, y: 30 }, // px: how far synced emus sit from their leader
 };
 
 const rand = ([a, b]) => a + Math.random() * (b - a);
 
-export default function Emu() {
+// Shared by every emu, so new ones know where the cursor is immediately.
+const mouse = { x: null, y: null };
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    "mousemove",
+    (e) => {
+      mouse.x = e.clientX;
+      mouse.y = e.clientY;
+    },
+    { passive: true },
+  );
+}
+
+// Every mounted emu registers here so they can see each other.
+const registry = new Set();
+let nextId = 0;
+
+export default function Emu({ firstDelayMs = CFG.firstDelayMs }) {
   const wrapRef = useRef(null);
   const imgRef = useRef(null);
 
@@ -48,16 +67,15 @@ export default function Emu() {
       i.src = src;
     });
 
-    const mouse = { x: null, y: null };
-    const onMove = (e) => {
-      mouse.x = e.clientX;
-      mouse.y = e.clientY;
-    };
-    window.addEventListener("mousemove", onMove, { passive: true });
+    // `me.s` exposes this emu's state to the others.
+    const me = { id: nextId++, s: null };
+    registry.add(me);
 
     let timer = 0;
     let raf = 0;
     // x, y = where the beak is (viewport px). dir: 1 faces right, -1 faces left.
+    // follow: the emu this one is synced to (or null). leaderS: that emu's state
+    // object at the time we synced, so we notice when its visit ends.
     let s = null;
 
     const draw = () => {
@@ -73,15 +91,85 @@ export default function Emu() {
 
     const runFrame = (now) => (Math.floor(now / CFG.stepMs) % 2 ? "legLeft" : "legRight");
 
+    // Hide and schedule the next visit. Also used when a leader runs off,
+    // which resets every emu that was synced to it.
     const finish = () => {
       wrap.style.visibility = "hidden";
       s = null;
+      me.s = null;
       timer = setTimeout(visit, rand(CFG.gapMs));
+    };
+
+    const spread = (st) => {
+      st.offX = (Math.random() * 2 - 1) * CFG.spread.x;
+      st.offY = (Math.random() * 2 - 1) * CFG.spread.y;
+    };
+
+    // Does emu `a` lead emu `b`? A running-off emu wins, then the lower id.
+    const leads = (a, b) => {
+      const ra = a.s.mode === "off" ? 1 : 0;
+      const rb = b.s.mode === "off" ? 1 : 0;
+      return ra !== rb ? ra > rb : a.id < b.id;
+    };
+
+    const syncWith = (leader) => {
+      // Anyone already synced to me now syncs to the new leader instead.
+      registry.forEach((o) => {
+        if (o.s && o.s.follow === me) {
+          o.s.follow = leader;
+          o.s.leaderS = leader.s;
+          spread(o.s);
+        }
+      });
+      s.follow = leader;
+      s.leaderS = leader.s;
+      spread(s);
     };
 
     const tick = (now) => {
       const dt = Math.min((now - s.last) / 1000, 0.05);
       s.last = now;
+
+      // Look for a collision with another independent emu that outranks us.
+      // Pecking emus never sync, so they stay separate until they run off.
+      if (!s.follow && s.mode !== "peck") {
+        for (const o of registry) {
+          if (o === me || !o.s || o.s.follow || o.s.mode === "peck") continue;
+          const close = Math.hypot(o.s.x - s.x, o.s.y - s.y) < CFG.collideDist;
+          if (close && leads(o, me)) {
+            syncWith(o);
+            break;
+          }
+        }
+      }
+
+      // Synced: copy the leader until it runs off screen, then reset.
+      if (s.follow) {
+        const L = s.follow.s;
+        if (!L || L !== s.leaderS) {
+          finish();
+          return;
+        }
+        s.x = L.x + s.offX;
+        s.y = L.y + s.offY;
+        s.dir = L.dir;
+        if (L.mode === "peck") {
+          // Leader reached the cursor: unsync and peck on our own, with a
+          // random head start so the pecks don't line up.
+          s.follow = null;
+          s.leaderS = null;
+          s.mode = "peck";
+          s.t0 = now - Math.random() * 600;
+          s.frame = "halfBend";
+          // fall through to the normal peck logic below
+        } else {
+          s.frame = L.frame;
+          s.mode = "follow";
+          draw();
+          raf = requestAnimationFrame(tick);
+          return;
+        }
+      }
 
       if (s.mode === "in") {
         // Chase the live cursor position.
@@ -103,7 +191,7 @@ export default function Emu() {
         }
       } else if (s.mode === "peck") {
         const t = now - s.t0;
-        if (t >= CFG.peckMs) {
+        if (t >= CFG.peckMs * rand([0.8, 1.2])) {
           s.mode = "off";
           // Run off the nearest side of the screen.
           s.dir = s.x < window.innerWidth / 2 ? -1 : 1;
@@ -141,19 +229,26 @@ export default function Emu() {
         frame: "legLeft",
         last: performance.now(),
         t0: 0,
+        follow: null,
+        leaderS: null,
+        offX: 0,
+        offY: 0,
       };
+      me.s = s;
       draw();
       wrap.style.visibility = "visible";
       raf = requestAnimationFrame(tick);
     }
 
-    timer = setTimeout(visit, rand(CFG.firstDelayMs));
+    timer = setTimeout(visit, rand(firstDelayMs));
 
     return () => {
       clearTimeout(timer);
       cancelAnimationFrame(raf);
-      window.removeEventListener("mousemove", onMove);
+      registry.delete(me);
+      me.s = null; // anything synced to this emu resets
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

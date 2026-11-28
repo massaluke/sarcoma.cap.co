@@ -12,8 +12,9 @@ export default function Header({ count, onOpenCart }) {
           <span className="brand-name">{config.shopName}</span>
         </a>
         <nav className="nav" aria-label="Main">
-          <a href="#about">Our Cause</a>
           <a href="#shop">Shop</a>
+          <a href="#about">Our Cause</a>
+          <a href="#contact">Contact Us</a>
         </nav>
         <DonateButton />
 

@@ -8,6 +8,7 @@
   --mint: #d6ede4;
   --white: #ffffff;
   --line: #dde8e3;
+  --aqua-soft: #ddebf7;
   --radius: 20px;
   --font-head: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
   --font-body: "Nunito Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -296,6 +297,7 @@ button {
 }
 .pills {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
 }
 .pill {
@@ -355,7 +357,7 @@ button {
 .card-art img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 .sticker {
   position: absolute;
@@ -468,9 +470,11 @@ button {
   inset: 0;
   z-index: 50;
   visibility: hidden;
+  transition: visibility 0s linear 0.3s; /* wait for the close animation */
 }
 .drawer-wrap.is-open {
   visibility: visible;
+  transition-delay: 0s;
 }
 .drawer-overlay {
   position: absolute;
@@ -663,12 +667,9 @@ button {
   cursor: pointer;
   padding: 0;
 }
-.swatch.is-selected {
-  outline: 2px solid #0e4d4a;
-  outline-offset: 2px;
-}
+.swatch.is-selected,
 .swatch:focus-visible {
-  outline: 2px solid #0e4d4a;
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 .swatch-name {
@@ -712,6 +713,7 @@ button {
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  pointer-events: none;
 }
 
 /* Donate modal */
@@ -723,9 +725,11 @@ button {
   place-items: center;
   padding: 1rem;
   visibility: hidden;
+  transition: visibility 0s linear 0.25s;
 }
 .modal-wrap.is-open {
   visibility: visible;
+  transition-delay: 0s;
 }
 .modal-overlay {
   position: absolute;
@@ -834,5 +838,109 @@ button {
   .header .btn-donate {
     padding: 0.5rem 0.85rem;
     font-size: 0.9rem;
+  }
+}
+
+/* Emu stepper */
+.emu-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.5rem 0 0.5rem 1rem; /* space between this and the donate button */
+  padding: 0.3rem;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  vertical-align: middle;
+}
+.emu-step {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--white);
+  font-size: 1.2rem;
+  font-weight: 800;
+  line-height: 1;
+  transition: background 0.15s;
+}
+.emu-step:hover:not(:disabled) {
+  background: var(--poppy-deep);
+}
+.emu-step:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.emu-count {
+  min-width: 5.5rem;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Contact */
+.contact {
+  background: var(--aqua-soft);
+  padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1rem, 4vw, 3rem);
+}
+.contact-inner {
+  flex-direction: row;
+}
+.contact-form {
+  display: grid;
+  gap: 0.8rem;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+.contact-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.8rem;
+}
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink);
+  font: inherit;
+}
+.contact-form input:focus,
+.contact-form textarea:focus {
+  border-color: var(--ink);
+  outline: 0;
+}
+/* One line until clicked, then it grows. */
+.contact-form textarea {
+  display: block;
+  height: 3.1rem;
+  min-height: 0;
+  resize: none;
+  overflow: hidden;
+  transition: height 0.25s ease;
+}
+.contact-form textarea.is-open {
+  height: 9rem;
+  overflow: auto;
+  resize: vertical;
+}
+.contact-form .note {
+  margin-top: 0;
+}
+
+@media (max-width: 480px) {
+  .contact-row {
+    grid-template-columns: 1fr;
   }
 }

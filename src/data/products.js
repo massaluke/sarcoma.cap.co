@@ -27,7 +27,7 @@ const products = [
     color: "#1A1A1A",
     accent: "#FFC83D",
     tint: "#FFF1C7",
-    blurb: "Our signature cap. Adjustable strap, curved peak.",
+    blurb: "The signature dad cap.",
     image: hat("sarcoma-cap-co_black.png"),
     variants: [
       { name: "Black", hex: "#1A1A1A", image: hat("sarcoma-cap-co_black.png") },
