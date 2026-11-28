@@ -1,12 +1,14 @@
 import config from "../config";
 import DonateButton from "./DonateButton";
+import logo from "../assets/logo.png";
+
 export default function Header({ count, onOpenCart }) {
   return (
     <>
       <div className="announce">{config.announcement}</div>
       <header className="header">
         <a className="brand" href="#top" aria-label={`${config.shopName} home`}>
-          <img className="brand-mark" src="\src\images\logo.png" alt="" aria-hidden="true" />
+          <img className="brand-mark" src={logo} alt="" aria-hidden="true" />
           <span className="brand-name">{config.shopName}</span>
         </a>
         <nav className="nav" aria-label="Main">

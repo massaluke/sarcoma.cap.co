@@ -1,7 +1,21 @@
-// Put the images in /public/hats/ (e.g. /public/hats/let-me-sleep_pink.png).
+// Images live in src/assets/hats/ (e.g. src/assets/hats/let-me-sleep_pink.png).
 // Each product has `variants` to choose between. Each variant has its own `image`.
 // `image` on the product itself is the default shown before a colour is picked.
 // `donation` is the amount per item given to charity.
+
+// Load every hat image up front; Vite turns each into a correct hashed URL.
+const hatFiles = import.meta.glob("/src/assets/hats/*.{png,jpg,jpeg,webp}", {
+  eager: true,
+  import: "default",
+});
+
+// hat("let-me-sleep_pink.png") -> resolved image URL
+const hat = (file) => {
+  const url = hatFiles[`/src/assets/hats/${file}`];
+  if (!url) console.warn(`Missing hat image: ${file}`);
+  return url;
+};
+
 const products = [
   {
     id: "sarcoma-cap-co",
@@ -14,11 +28,11 @@ const products = [
     accent: "#FFC83D",
     tint: "#FFF1C7",
     blurb: "Our signature cap. Adjustable strap, curved peak.",
-    image: "/hats/sarcoma-cap-co_black.png",
+    image: hat("sarcoma-cap-co_black.png"),
     variants: [
-      { name: "Black", hex: "#1A1A1A", image: "/hats/sarcoma-cap-co_black.png" },
-      { name: "Blue", hex: "#2F6FB5", image: "/hats/sarcoma-cap-co_blue.png" },
-      { name: "Green", hex: "#4C9A6A", image: "/hats/sarcoma-cap-co_green.png" },
+      { name: "Black", hex: "#1A1A1A", image: hat("sarcoma-cap-co_black.png") },
+      { name: "Blue", hex: "#2F6FB5", image: hat("sarcoma-cap-co_blue.png") },
+      { name: "Green", hex: "#4C9A6A", image: hat("sarcoma-cap-co_green.png") },
     ],
   },
   {
@@ -32,10 +46,10 @@ const products = [
     accent: "#F7A8B8",
     tint: "#D6EDE4",
     blurb: "Sun-smart and game-ready. Adjustable strap.",
-    image: "/hats/no-hat-no-play_black.png",
+    image: hat("no-hat-no-play_black.png"),
     variants: [
-      { name: "Black", hex: "#1A1A1A", image: "/hats/no-hat-no-play_black.png" },
-      { name: "Purple", hex: "#7B4FA3", image: "/hats/no-hat-no-play_purple.png" },
+      { name: "Black", hex: "#1A1A1A", image: hat("no-hat-no-play_black.png") },
+      { name: "Purple", hex: "#7B4FA3", image: hat("no-hat-no-play_purple.png") },
     ],
   },
   {
@@ -49,10 +63,10 @@ const products = [
     accent: "#FFC83D",
     tint: "#FDE3DA",
     blurb: "Cotton twill cap with an embroidered design.",
-    image: "/hats/catch-sarcoma-3_teal.png",
+    image: hat("catch-sarcoma-3_teal.png"),
     variants: [
-      { name: "Teal", hex: "#1F8A8A", image: "/hats/catch-sarcoma-3_teal.png" },
-      { name: "Red", hex: "#D9392B", image: "/hats/catch-sarcoma-3_red.png" },
+      { name: "Teal", hex: "#1F8A8A", image: hat("catch-sarcoma-3_teal.png") },
+      { name: "Red", hex: "#D9392B", image: hat("catch-sarcoma-3_red.png") },
     ],
   },
   {
@@ -66,12 +80,12 @@ const products = [
     accent: "#1A1A1A",
     tint: "#FFF1C7",
     blurb: "For the days when the hair just won't cooperate.",
-    image: "/hats/bad-hair-day_orange.png",
+    image: hat("bad-hair-day_orange.png"),
     variants: [
-      { name: "Orange", hex: "#F28C28", image: "/hats/bad-hair-day_orange.png" },
-      { name: "Yellow", hex: "#FFC83D", image: "/hats/bad-hair-day_yellow.png" },
-      { name: "Black", hex: "#1A1A1A", image: "/hats/bad-hair-day_black.png" },
-      { name: "Blue", hex: "#2F6FB5", image: "/hats/bad-hair-day_blue.png" },
+      { name: "Orange", hex: "#F28C28", image: hat("bad-hair-day_orange.png") },
+      { name: "Yellow", hex: "#FFC83D", image: hat("bad-hair-day_yellow.png") },
+      { name: "Black", hex: "#1A1A1A", image: hat("bad-hair-day_black.png") },
+      { name: "Blue", hex: "#2F6FB5", image: hat("bad-hair-day_blue.png") },
     ],
   },
   {
@@ -85,12 +99,12 @@ const products = [
     accent: "#FFC83D",
     tint: "#DDEBF7",
     blurb: "Adjustable strap, curved peak, comfy all day.",
-    image: "/hats/let-me-sleep_pink.png",
+    image: hat("let-me-sleep_pink.png"),
     variants: [
-      { name: "Pink", hex: "#F7A8B8", image: "/hats/let-me-sleep_pink.png" },
-      { name: "Green", hex: "#4C9A6A", image: "/hats/let-me-sleep_green.png" },
-      { name: "White", hex: "#FFFFFF", image: "/hats/let-me-sleep_white.png" },
-      { name: "Yellow", hex: "#FFC83D", image: "/hats/let-me-sleep_yellow.png" },
+      { name: "Pink", hex: "#F7A8B8", image: hat("let-me-sleep_pink.png") },
+      { name: "Green", hex: "#4C9A6A", image: hat("let-me-sleep_green.png") },
+      { name: "White", hex: "#FFFFFF", image: hat("let-me-sleep_white.png") },
+      { name: "Yellow", hex: "#FFC83D", image: hat("let-me-sleep_yellow.png") },
     ],
   },
   {
@@ -104,10 +118,10 @@ const products = [
     accent: "#E4572E",
     tint: "#D6EDE4",
     blurb: "Made for the climb. Lightweight and adjustable.",
-    image: "/hats/mountain_black.png",
+    image: hat("mountain_black.png"),
     variants: [
-      { name: "Black", hex: "#1A1A1A", image: "/hats/mountain_black.png" },
-      { name: "Blue", hex: "#2F6FB5", image: "/hats/mountain_blue.png" },
+      { name: "Black", hex: "#1A1A1A", image: hat("mountain_black.png") },
+      { name: "Blue", hex: "#2F6FB5", image: hat("mountain_blue.png") },
     ],
   },
   {
@@ -121,10 +135,10 @@ const products = [
     accent: "#0E4D4A",
     tint: "#FDE3DA",
     blurb: "Rep the team. Adjustable strap, curved peak.",
-    image: "/hats/cat-scfc_pink.png",
+    image: hat("cat-scfc_pink.png"),
     variants: [
-      { name: "Pink", hex: "#F7A8B8", image: "/hats/cat-scfc_pink.png" },
-      { name: "Purple", hex: "#7B4FA3", image: "/hats/cat-scfc_purple.png" },
+      { name: "Pink", hex: "#F7A8B8", image: hat("cat-scfc_pink.png") },
+      { name: "Purple", hex: "#7B4FA3", image: hat("cat-scfc_purple.png") },
     ],
   },
   {
@@ -138,12 +152,12 @@ const products = [
     accent: "#FFC83D",
     tint: "#FFF1C7",
     blurb: "Relaxed fit cap for sunny days on the water.",
-    image: "/hats/sail-away-sarcoma_green.png",
+    image: hat("sail-away-sarcoma_green.png"),
     variants: [
-      { name: "Green", hex: "#4C9A6A", image: "/hats/sail-away-sarcoma_green.png" },
-      { name: "Yellow", hex: "#FFC83D", image: "/hats/sail-away-sarcoma_yellow.png" },
-      { name: "Black", hex: "#1A1A1A", image: "/hats/sail-away-sarcoma_black.png" },
-      { name: "Blue", hex: "#2F6FB5", image: "/hats/sail-away-sarcoma_blue.png" },
+      { name: "Green", hex: "#4C9A6A", image: hat("sail-away-sarcoma_green.png") },
+      { name: "Yellow", hex: "#FFC83D", image: hat("sail-away-sarcoma_yellow.png") },
+      { name: "Black", hex: "#1A1A1A", image: hat("sail-away-sarcoma_black.png") },
+      { name: "Blue", hex: "#2F6FB5", image: hat("sail-away-sarcoma_blue.png") },
     ],
   },
 ];

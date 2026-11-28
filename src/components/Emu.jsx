@@ -1,13 +1,17 @@
 import { useEffect, useRef } from "react";
+import legLeft from "../assets/emu/leg-left.svg";
+import legRight from "../assets/emu/leg-right.svg";
+import halfBend from "../assets/emu/half-bend.svg";
+import peck from "../assets/emu/peck.svg";
 
 // Replace the files in /public/emu/ with your own art (or change the paths here).
 // Every frame should face RIGHT, share the same canvas size, be transparent,
 // and have the feet at the bottom edge. The component flips it to run left.
 const FRAMES = {
-  legLeft: "/emu/leg-left.svg",
-  legRight: "/emu/leg-right.svg",
-  halfBend: "/emu/half-bend.svg",
-  peck: "/emu/peck.svg",
+  legLeft: legLeft,
+  legRight: legRight,
+  halfBend: halfBend,
+  peck: peck,
 };
 
 const CFG = {
