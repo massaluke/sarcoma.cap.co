@@ -128,7 +128,6 @@ export default function App() {
             <p>- Why is your call so normal but your face so messed up?</p>
             <p>- Why are you right behind-</p>
             <p>Suddenly Steve started seeing stars </p>
-            <DonateButton />
             <p>--- 30 minutes later ---</p>
             <p>
               Steve began to regain consciousness. He got up and walked into Paulie's house to look into the mirror. His
@@ -143,6 +142,7 @@ export default function App() {
                 </li>
               ))}
             </ul>
+            <DonateButton />
           </div>
         </section>
       </main>

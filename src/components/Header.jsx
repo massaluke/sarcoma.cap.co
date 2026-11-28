@@ -14,8 +14,9 @@ export default function Header({ count, onOpenCart }) {
         <nav className="nav" aria-label="Main">
           <a href="#about">Our Cause</a>
           <a href="#shop">Shop</a>
-          <DonateButton />
         </nav>
+        <DonateButton />
+
         <button
           className="cart-btn"
           onClick={onOpenCart}
